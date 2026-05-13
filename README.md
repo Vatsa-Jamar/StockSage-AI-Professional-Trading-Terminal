@@ -1,4 +1,4 @@
-# 📈 StockSage AI — Professional Trading Terminal
+# StockSage AI — Professional Trading Terminal
 
 ![Python](https://img.shields.io/badge/Python-3.8%2B-blue)
 ![Flask](https://img.shields.io/badge/Framework-Flask-lightgrey)
@@ -9,7 +9,7 @@
 
 ---
 
-## 🚀 What Does It Do? (In Simple Words)
+## What Does It Do? 
 Instead of staring at messy spreadsheets and confusing charts, StockSage AI does the heavy lifting for you:
 1. **Search any stock:** Enter a ticker (like `RELIANCE.NS` or `AAPL`), and it instantly reads the last 60 days of price action and years of financial reports.
 2. **Read the "AI Summary":** It gives you a plain-English summary of whether the business is healthy and if the stock price is ready to go up.
@@ -17,9 +17,9 @@ Instead of staring at messy spreadsheets and confusing charts, StockSage AI does
 
 ---
 
-## ✨ Key Features
+## Key Features
 
-### 1. 📊 Technical Analysis Engine (Short-Term Momentum)
+### 1.Technical Analysis Engine (Short-Term Momentum)
 When you search for a stock, the app calculates its short-term price momentum:
 * **RSI (14):** Checks if a stock is "Overbought" (too expensive right now) or "Oversold" (a potential bargain).
 * **20-Day SMA:** Checks if the current price is trending above its recent 20-day average.
@@ -27,7 +27,7 @@ When you search for a stock, the app calculates its short-term price momentum:
 * **5-Day Trend:** Uses math (linear regression) to see the exact angle of the recent price trend.
 * **Interactive Chart:** Displays a beautiful, interactive 30-day price history chart using `Chart.js`.
 
-### 2. 🏢 Company Intelligence Dashboard (Long-Term Fundamentals - V3)
+### 2.Company Intelligence Dashboard (Long-Term Fundamentals - V3)
 This feature digs into the company's actual bank accounts and financial health across 5 pillars, giving a score out of 100:
 * **Growth Engine:** Analyzes Revenue and Profit growth over multiple years (CAGR).
 * **Profitability:** Checks Net Profit Margins, Return on Equity (ROE), and Return on Capital Employed (ROCE).
@@ -35,22 +35,22 @@ This feature digs into the company's actual bank accounts and financial health a
 * **Balance Sheet Stability:** Checks Debt-to-Equity and current ratios to ensure the company isn't going bankrupt.
 * **Cash Flow Health:** Ensures the company is generating *real* cash, not just paper profits.
 * **Shareholding Pattern:** Shows exactly who owns the company (Founders, Institutions, or the Retail Public).
-* **🎓 Built-in Dictionary:** Click the `ℹ` icon next to any metric to learn exactly what it means and why it matters in simple terms.
+* ** Built-in Dictionary:** Click the `ℹ` icon next to any metric to learn exactly what it means and why it matters in simple terms.
 
-### 3. ⚡ Pro Market Scanner (Automated Stock Picking)
+### 3.Pro Market Scanner (Automated Stock Picking)
 * Scans a built-in universe of **60 highly liquid NSE stocks** simultaneously.
 * Ranks them using a custom "Pro Score" that combines trend strength, stability, and volume.
 * **Best Trade Today:** Highlights the absolute #1 stock setup.
 * **Trade Blueprints:** Automatically calculates risk-managed trade setups including **Entry Price**, **Stop-Loss** (to protect your money), and **Targets (T1 & T2)**.
 
-### 4. 💻 Professional UI/UX
+### 4.Professional UI/UX
 * **Terminal Dark Theme:** Easy on the eyes for day traders, featuring glowing cyan and yellow accents.
 * **Dynamic Progress Bars & Badges:** Instantly know if a metric is Strong (Green), Moderate (Yellow), or Weak (Red).
 * **Auto-Refresh:** Keep your terminal open and let it auto-refresh prices every 60 seconds.
 
 ---
 
-## 🛠️ Technology Stack
+## Technology Stack
 * **Backend:** Python 3, Flask (Web Framework)
 * **Data Fetching:** `yfinance` (Yahoo Finance API), `pandas`, `numpy` (for math and data manipulation)
 * **Frontend:** Vanilla HTML5, CSS3, JavaScript (No heavy frameworks like React needed)
@@ -59,7 +59,7 @@ This feature digs into the company's actual bank accounts and financial health a
 
 ---
 
-## ⚙️ How to Install & Run in VS Code
+## How to Install & Run in VS Code
 
 Follow these exact steps to get the terminal running on your computer.
 
