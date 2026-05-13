@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>StockSage AI — Professional Trading Terminal</title>
+  <link rel="stylesheet" href="/static/style.css"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+  <div class="bg-grid"></div>
+
+  <header class="site-header">
+    <div class="logo">
+      <span class="logo-icon">◈</span>
+      <span class="logo-text">StockSage <em>AI</em></span>
+    </div>
+    <p class="tagline">Professional-grade AI market scanner &amp; technical analysis terminal</p>
+  </header>
+
+  <main>
+
+    <section class="input-section">
+      <div class="input-card">
+        <label for="tickerInput" class="input-label">Enter Stock Ticker Symbol</label>
+        <div class="input-row">
+          <input
+            type="text"
+            id="tickerInput"
+            class="ticker-input"
+            placeholder="e.g. RELIANCE.NS · TCS.NS · AAPL · TSLA"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button id="analyzeBtn" class="analyze-btn" onclick="runAnalysis()">
+            <span class="btn-text">Analyze</span>
+            <span class="btn-icon">→</span>
+          </button>
+        </div>
+        <div class="quick-picks">
+          <span class="quick-label">Quick picks:</span>
+          <button class="chip" onclick="quickPick('RELIANCE.NS')">RELIANCE</button>
+          <button class="chip" onclick="quickPick('TCS.NS')">TCS</button>
+          <button class="chip" onclick="quickPick('INFY.NS')">INFY</button>
+          <button class="chip" onclick="quickPick('AAPL')">AAPL</button>
+          <button class="chip" onclick="quickPick('TSLA')">TSLA</button>
+          <button class="chip" onclick="quickPick('GOOGL')">GOOGL</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="loadingSection" class="loading-section hidden">
+      <div class="loader-ring"></div>
+      <p class="loading-text">Fetching market data &amp; running AI analysis<span class="dots">...</span></p>
+    </section>
+
+    <section id="errorSection" class="error-section hidden">
+      <div class="error-card">
+        <span class="error-icon">⚠</span>
+        <p id="errorMessage" class="error-message">Something went wrong.</p>
+      </div>
+    </section>
+
+    <section id="resultsSection" class="results-section hidden">
+      <div class="results-top">
+        <div class="company-info">
+          <p class="company-name" id="companyName">—</p>
+          <p class="ticker-label" id="tickerLabel">—</p>
+          <p class="current-price" id="currentPrice">—</p>
+          <p class="last-updated">Last updated: <span id="lastUpdated">—</span></p>
+        </div>
+        <div class="decision-badge-wrap">
+          <div class="decision-badge" id="decisionBadge">—</div>
+          <div class="score-display">Score: <span id="scoreValue">—</span> / 90</div>
+          <div class="score-bar-wrap">
+            <div class="score-bar" id="scoreBar"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="indicators-grid">
+        <div class="indicator-card" id="rsiCard">
+          <p class="ind-label">RSI (14)</p>
+          <p class="ind-value" id="rsiValue">—</p>
+          <p class="ind-status" id="rsiStatus">—</p>
+        </div>
+        <div class="indicator-card">
+          <p class="ind-label">20-Day SMA</p>
+          <p class="ind-value" id="smaValue">—</p>
+          <p class="ind-status" id="smaStatus">—</p>
+        </div>
+        <div class="indicator-card">
+          <p class="ind-label">Volume Signal</p>
+          <p class="ind-value" id="volumeValue">—</p>
+          <p class="ind-status" id="volumeStatus">—</p>
+        </div>
+        <div class="indicator-card">
+          <p class="ind-label">5-Day Trend</p>
+          <p class="ind-value" id="trendValue">—</p>
+          <p class="ind-status" id="trendStatus">—</p>
+        </div>
+      </div>
+
+      <div class="reasoning-card">
+        <h3 class="reasoning-title">◈ AI Reasoning Breakdown</h3>
+        <ul class="reasoning-list" id="reasoningList"></ul>
+      </div>
+
+      <div class="chart-card">
+        <h3 class="chart-title">30-Day Price History</h3>
+        <div class="chart-wrap">
+          <canvas id="priceChart"></canvas>
+        </div>
+      </div>
+
+      <div class="disclaimer">
+        ⚠ <strong>Disclaimer:</strong> This tool is for educational purposes only.
+        This is <strong>not financial advice</strong>. Always do your own research before making investment decisions.
+      </div>
+
+      <div class="refresh-controls">
+        <button class="refresh-btn" id="refreshBtn" onclick="toggleAutoRefresh()">
+          ⟳ Enable Auto-Refresh (60s)
+        </button>
+        <span class="refresh-status" id="refreshStatus"></span>
+      </div>
+    </section>
+
+    <section id="fundamentalDashboard" class="fundamental-dashboard hidden">
+
+      <div class="fd-topbar">
+        <div class="fd-topbar-left">
+          <div class="fd-company-name" id="fdCompanyName">—</div>
+          <div class="fd-ticker-price">
+            <span class="fd-ticker" id="fdTicker">—</span>
+            <span class="fd-price" id="fdPrice">—</span>
+          </div>
+          <div class="fd-timestamp" id="fdTimestamp">—</div>
+        </div>
+        <div class="fd-topbar-scores">
+          <div class="fd-score-block">
+            <div class="fd-score-label">Technical</div>
+            <div class="fd-score-num tech-score" id="fdTechScore">—</div>
+            <div class="fd-score-sub" id="fdTechDecision">—</div>
+          </div>
+          <div class="fd-score-divider">+</div>
+          <div class="fd-score-block">
+            <div class="fd-score-label">Fundamental</div>
+            <div class="fd-score-num fund-score" id="fdFundScore">—</div>
+            <div class="fd-score-sub" id="fdFundClass">—</div>
+          </div>
+          <div class="fd-score-divider">=</div>
+          <div class="fd-final-verdict">
+            <div class="fd-final-badge" id="fdFinalBadge">—</div>
+            <div class="fd-final-reason" id="fdFinalReason">—</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fd-summary-card">
+        <div class="fd-section-label">◈ AI Analyst Summary</div>
+        <p class="fd-summary-text" id="fdSummary">—</p>
+      </div>
+
+      <div class="fd-score-breakdown" id="fdScoreBreakdown">
+        <div class="fd-section-label">◈ Fundamental Score Breakdown</div>
+        <div class="fd-score-bars" id="fdScoreBars"></div>
+      </div>
+
+      <div class="fd-tabs">
+        <button class="fd-tab active" data-tab="overview" onclick="switchTab('overview')">Overview</button>
+        <button class="fd-tab" data-tab="financials" onclick="switchTab('financials')">Financials</button>
+        <button class="fd-tab" data-tab="ratios" onclick="switchTab('ratios')">Ratios</button>
+        <button class="fd-tab" data-tab="valuation" onclick="switchTab('valuation')">Valuation</button>
+        <button class="fd-tab" data-tab="balance" onclick="switchTab('balance')">Balance Sheet</button>
+        <button class="fd-tab" data-tab="shareholding" onclick="switchTab('shareholding')">Shareholding</button>
+      </div>
+
+      <div class="fd-tab-content active" id="tab-overview">
+        <div class="fd-grid-2">
+          <div class="fd-card">
+            <div class="fd-card-title">Growth Engine <span class="fd-info-btn" onclick="showInfo('revenue_cagr')">ℹ</span></div>
+            <div class="fd-metric-row">
+              <div class="fd-metric">
+                <div class="fd-metric-label">Revenue CAGR</div>
+                <div class="fd-metric-value" id="fdRevCAGR">—</div>
+                <div class="fd-metric-badge" id="fdRevCAGRLabel">—</div>
+              </div>
+              <div class="fd-metric">
+                <div class="fd-metric-label">Profit CAGR</div>
+                <div class="fd-metric-value" id="fdProfitCAGR">—</div>
+                <div class="fd-metric-badge" id="fdProfitCAGRLabel">—</div>
+              </div>
+            </div>
+          </div>
+          <div class="fd-card">
+            <div class="fd-card-title">Profitability Snapshot</div>
+            <div class="fd-metric-row">
+              <div class="fd-metric">
+                <div class="fd-metric-label">Net Margin <span class="fd-info-btn" onclick="showInfo('npm')">ℹ</span></div>
+                <div class="fd-metric-value" id="ovNPM">—</div>
+                <div class="fd-metric-badge" id="ovNPMStatus">—</div>
+              </div>
+              <div class="fd-metric">
+                <div class="fd-metric-label">ROE <span class="fd-info-btn" onclick="showInfo('roe')">ℹ</span></div>
+                <div class="fd-metric-value" id="ovROE">—</div>
+                <div class="fd-metric-badge" id="ovROEStatus">—</div>
+              </div>
+            </div>
+          </div>
+          <div class="fd-card">
+            <div class="fd-card-title">Valuation Quick Look</div>
+            <div class="fd-metric-row">
+              <div class="fd-metric">
+                <div class="fd-metric-label">PE Ratio <span class="fd-info-btn" onclick="showInfo('pe')">ℹ</span></div>
+                <div class="fd-metric-value" id="ovPE">—</div>
+                <div class="fd-metric-badge" id="ovPEStatus">—</div>
+              </div>
+              <div class="fd-metric">
+                <div class="fd-metric-label">PB Ratio <span class="fd-info-btn" onclick="showInfo('pb')">ℹ</span></div>
+                <div class="fd-metric-value" id="ovPB">—</div>
+                <div class="fd-metric-badge" id="ovPBStatus">—</div>
+              </div>
+            </div>
+          </div>
+          <div class="fd-card">
+            <div class="fd-card-title">Cash Flow Health</div>
+            <div class="fd-metric-row">
+              <div class="fd-metric">
+                <div class="fd-metric-label">Operating CF <span class="fd-info-btn" onclick="showInfo('operating_cash_flow')">ℹ</span></div>
+                <div class="fd-metric-value" id="ovOCF">—</div>
+                <div class="fd-metric-badge" id="ovOCFStatus">—</div>
+              </div>
+              <div class="fd-metric">
+                <div class="fd-metric-label">Free CF <span class="fd-info-btn" onclick="showInfo('free_cash_flow')">ℹ</span></div>
+                <div class="fd-metric-value" id="ovFCF">—</div>
+                <div class="fd-metric-badge" id="ovFCFStatus">—</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fd-tab-content hidden" id="tab-financials">
+        <div class="fd-card">
+          <div class="fd-card-title">Revenue & Net Profit History</div>
+          <div class="fd-revenue-table" id="fdRevenueTable"></div>
+        </div>
+        <div class="fd-grid-2 mt-16">
+          <div class="fd-card">
+            <div class="fd-card-title">EBITDA <span class="fd-info-btn" onclick="showInfo('ebitda_margin')">ℹ</span></div>
+            <div class="fd-big-val" id="fdEBITDA">—</div>
+            <div class="fd-sub-val">Margin: <span id="fdEBITDAMargin">—</span></div>
+          </div>
+          <div class="fd-card">
+            <div class="fd-card-title">Trend Detection</div>
+            <div class="fd-trend-row">
+              <div class="fd-trend-item">
+                <div class="fd-trend-label">Revenue Trend</div>
+                <div class="fd-trend-val" id="fdRevTrend">—</div>
+              </div>
+              <div class="fd-trend-item">
+                <div class="fd-trend-label">Profit Trend</div>
+                <div class="fd-trend-val" id="fdProfTrend">—</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fd-tab-content hidden" id="tab-ratios">
+        <div class="fd-grid-3">
+          <div class="fd-card metric-card">
+            <div class="fd-card-title">ROE <span class="fd-info-btn" onclick="showInfo('roe')">ℹ</span></div>
+            <div class="fd-big-val" id="ratioROE">—</div>
+            <div class="fd-metric-badge-lg" id="ratioROEStatus">—</div>
+            <div class="fd-metric-interp" id="ratioROEInterp">—</div>
+          </div>
+          <div class="fd-card metric-card">
+            <div class="fd-card-title">ROCE <span class="fd-info-btn" onclick="showInfo('roce')">ℹ</span></div>
+            <div class="fd-big-val" id="ratioROCE">—</div>
+            <div class="fd-metric-badge-lg" id="ratioROCEStatus">—</div>
+            <div class="fd-metric-interp" id="ratioROCEInterp">—</div>
+          </div>
+          <div class="fd-card metric-card">
+            <div class="fd-card-title">Net Margin <span class="fd-info-btn" onclick="showInfo('npm')">ℹ</span></div>
+            <div class="fd-big-val" id="ratioNPM">—</div>
+            <div class="fd-metric-badge-lg" id="ratioNPMStatus">—</div>
+            <div class="fd-metric-interp" id="ratioNPMInterp">—</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fd-tab-content hidden" id="tab-valuation">
+        <div class="fd-grid-3">
+          <div class="fd-card metric-card">
+            <div class="fd-card-title">PE Ratio <span class="fd-info-btn" onclick="showInfo('pe')">ℹ</span></div>
+            <div class="fd-big-val" id="valPE">—</div>
+            <div class="fd-metric-badge-lg" id="valPEStatus">—</div>
+            <div class="fd-metric-interp" id="valPEInterp">—</div>
+          </div>
+          <div class="fd-card metric-card">
+            <div class="fd-card-title">PB Ratio <span class="fd-info-btn" onclick="showInfo('pb')">ℹ</span></div>
+            <div class="fd-big-val" id="valPB">—</div>
+            <div class="fd-metric-badge-lg" id="valPBStatus">—</div>
+            <div class="fd-metric-interp" id="valPBInterp">—</div>
+          </div>
+          <div class="fd-card metric-card">
+            <div class="fd-card-title">PEG Ratio <span class="fd-info-btn" onclick="showInfo('peg')">ℹ</span></div>
+            <div class="fd-big-val" id="valPEG">—</div>
+            <div class="fd-metric-badge-lg" id="valPEGStatus">—</div>
+            <div class="fd-metric-interp" id="valPEGInterp">—</div>
+          </div>
+        </div>
+        <div class="fd-card mt-16">
+          <div class="fd-card-title">Forward PE</div>
+          <div class="fd-big-val" id="valForwardPE">—</div>
+          <div class="fd-sub-val">Based on next year earnings estimates</div>
+        </div>
+      </div>
+
+      <div class="fd-tab-content hidden" id="tab-balance">
+        <div class="fd-grid-3">
+          <div class="fd-card metric-card">
+            <div class="fd-card-title">Debt / Equity <span class="fd-info-btn" onclick="showInfo('de')">ℹ</span></div>
+            <div class="fd-big-val" id="balDE">—</div>
+            <div class="fd-metric-badge-lg" id="balDEStatus">—</div>
+            <div class="fd-metric-interp" id="balDEInterp">—</div>
+          </div>
+          <div class="fd-card metric-card">
+            <div class="fd-card-title">Interest Coverage <span class="fd-info-btn" onclick="showInfo('interest_coverage')">ℹ</span></div>
+            <div class="fd-big-val" id="balIC">—</div>
+            <div class="fd-metric-badge-lg" id="balICStatus">—</div>
+            <div class="fd-metric-interp" id="balICInterp">—</div>
+          </div>
+          <div class="fd-card metric-card">
+            <div class="fd-card-title">Current Ratio <span class="fd-info-btn" onclick="showInfo('current_ratio')">ℹ</span></div>
+            <div class="fd-big-val" id="balCR">—</div>
+            <div class="fd-metric-badge-lg" id="balCRStatus">—</div>
+            <div class="fd-metric-interp" id="balCRInterp">—</div>
+          </div>
+        </div>
+        <div class="fd-grid-2 mt-16">
+          <div class="fd-card">
+            <div class="fd-card-title">Operating Cash Flow <span class="fd-info-btn" onclick="showInfo('operating_cash_flow')">ℹ</span></div>
+            <div class="fd-big-val" id="balOCF">—</div>
+            <div class="fd-metric-badge-lg" id="balOCFStatus">—</div>
+          </div>
+          <div class="fd-card">
+            <div class="fd-card-title">Free Cash Flow <span class="fd-info-btn" onclick="showInfo('free_cash_flow')">ℹ</span></div>
+            <div class="fd-big-val" id="balFCF">—</div>
+            <div class="fd-metric-badge-lg" id="balFCFStatus">—</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fd-tab-content hidden" id="tab-shareholding">
+        <div class="fd-card">
+          <div class="fd-card-title">Shareholding Pattern <span class="fd-info-btn" onclick="showInfo('promoter_holding')">ℹ</span></div>
+          <div class="fd-holding-bars" id="fdHoldingBars"></div>
+        </div>
+        <div class="fd-grid-3 mt-16">
+          <div class="fd-card metric-card">
+            <div class="fd-card-title">Promoters <span class="fd-info-btn" onclick="showInfo('promoter_holding')">ℹ</span></div>
+            <div class="fd-big-val green" id="shPromoter">—</div>
+            <div class="fd-metric-interp">Founders & controlling shareholders</div>
+          </div>
+          <div class="fd-card metric-card">
+            <div class="fd-card-title">Institutions (FII/DII) <span class="fd-info-btn" onclick="showInfo('fii_holding')">ℹ</span></div>
+            <div class="fd-big-val yellow" id="shFII">—</div>
+            <div class="fd-metric-interp">Mutual funds, insurance, foreign investors</div>
+          </div>
+          <div class="fd-card metric-card">
+            <div class="fd-card-title">Retail Public</div>
+            <div class="fd-big-val muted" id="shRetail">—</div>
+            <div class="fd-metric-interp">Individual and small investors</div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <section class="pro-scanner-section">
+
+      <div class="scanner-header">
+        <div class="scanner-title-row">
+          <div>
+            <h2 class="scanner-title">
+              <span class="scanner-icon">⚡</span>
+              AI Market Opportunities
+            </h2>
+            <p class="scanner-subtitle">Multi-factor scanner across 60 NSE stocks — finds high-conviction setups</p>
+          </div>
+          <div class="scanner-actions">
+            <div class="scan-status-row">
+              <span class="scan-time-label" id="scanTimeLabel"></span>
+            </div>
+            <button class="scan-btn" id="scanBtn" onclick="runProScan()">
+              <span class="scan-btn-icon">◉</span>
+              <span id="scanBtnText">Scan Market Now</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="scanner-stats hidden" id="scannerStats">
+          <div class="stat-pill">
+            <span class="stat-num" id="statScanned">—</span>
+            <span class="stat-lbl">Stocks Scanned</span>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-num" id="statQualified">—</span>
+            <span class="stat-lbl">Qualified</span>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-num" id="statShowing">—</span>
+            <span class="stat-lbl">Top Picks</span>
+          </div>
+          <div class="stat-pill auto-refresh-pill" id="scanAutoRefreshPill">
+            <span class="stat-num" id="scanCountdown">—</span>
+            <span class="stat-lbl">Next Scan</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="scanner-loading hidden" id="scannerLoading">
+        <div class="scanner-loading-inner">
+          <div class="scan-progress-bar">
+            <div class="scan-progress-fill" id="scanProgressFill"></div>
+          </div>
+          <p class="scan-loading-text">
+            <span class="scan-radar">◉</span>
+            Scanning 60 NSE stocks — running multi-factor AI analysis<span class="dots">...</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="scanner-error hidden" id="scannerError">
+        <div class="error-card">
+          <span class="error-icon">⚠</span>
+          <p id="scannerErrorMsg" class="error-message">Scan failed.</p>
+        </div>
+      </div>
+
+      <div class="best-trade-wrap hidden" id="bestTradeWrap">
+        <div class="best-trade-badge">🔥 BEST TRADE TODAY</div>
+        <div class="best-trade-card" id="bestTradeCard">
+          </div>
+      </div>
+
+      <div class="top-picks-grid hidden" id="topPicksGrid">
+        <h3 class="top-picks-title">◈ Top Market Opportunities</h3>
+        <div class="picks-list" id="picksList">
+          </div>
+      </div>
+
+      <div class="scanner-empty" id="scannerEmpty">
+        <div class="empty-icon">◈</div>
+        <p class="empty-title">Market Scanner Ready</p>
+        <p class="empty-sub">Click "Scan Market Now" to discover today's top AI-ranked stock opportunities across 60 NSE stocks.</p>
+      </div>
+
+    </section>
+
+    <div class="fd-modal-overlay hidden" id="infoModal" onclick="closeInfoModal()">
+      <div class="fd-modal" onclick="event.stopPropagation()">
+        <button class="fd-modal-close" onclick="closeInfoModal()">✕</button>
+        <div class="fd-modal-title" id="infoModalTitle">—</div>
+        <div class="fd-modal-body" id="infoModalBody">—</div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="site-footer">
+    Built with Flask · yfinance · Chart.js &nbsp;|&nbsp; StockSage AI © 2026 &nbsp;|&nbsp; For educational purposes only
+  </footer>
+
+  <script src="/static/script.js"></script>
+</body>
+</html>
